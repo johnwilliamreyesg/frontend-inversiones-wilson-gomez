@@ -14,6 +14,7 @@ import { Badge, EmptyState, ErrorState, LoadingState } from '../../components/ui
 import { WhatsAppButton } from '../../components/ui/WhatsAppButton.jsx';
 import { FREQUENCY } from '../../utils/labels.js';
 import { formatDate, formatDays, formatMoney, phoneHref } from '../../utils/format.js';
+import { env } from '../../config/env.js';
 import { collectionReminder, upcomingReminder } from '../../utils/whatsapp.js';
 import { today as getToday } from '../../utils/dates.js';
 import { api } from '../../api/index.js';
@@ -155,11 +156,14 @@ function CollectionCard({ row, canPay, onPay }) {
           <p className="flex gap-2">
             <UserRound className="mt-0.5 size-4 shrink-0 text-slate-400" aria-hidden="true" />
             Codeudor: {row.coDebtorName}
-            {row.coDebtorPhoneNumber && (
-              <a href={phoneHref(row.coDebtorPhoneCountryCode, row.coDebtorPhoneNumber)} className="text-brand-700 hover:underline">
-                {row.coDebtorPhoneNumber}
-              </a>
-            )}
+            {row.coDebtorPhoneNumber &&
+              (env.callsEnabled ? (
+                <a href={phoneHref(row.coDebtorPhoneCountryCode, row.coDebtorPhoneNumber)} className="text-brand-700 hover:underline">
+                  {row.coDebtorPhoneNumber}
+                </a>
+              ) : (
+                <span>{row.coDebtorPhoneNumber}</span>
+              ))}
           </p>
         )}
       </div>
@@ -175,14 +179,19 @@ function CollectionCard({ row, canPay, onPay }) {
   );
 }
 
-/** Call + WhatsApp reminder (+ an extra action such as Cobrar). */
+const GRID_COLUMNS = ['', 'grid-cols-1', 'grid-cols-2', 'grid-cols-3'];
+
+/** Call (when enabled) + WhatsApp reminder (+ an extra action such as Cobrar). */
 function ContactButtons({ row, message, children }) {
+  const buttons = (env.callsEnabled ? 1 : 0) + 1 + (children ? 1 : 0);
   return (
-    <div className={`mt-4 grid gap-2 ${children ? 'grid-cols-3' : 'grid-cols-2'}`}>
-      <a href={phoneHref(row.clientPhoneCountryCode, row.clientPhoneNumber)} className={buttonClasses({ variant: 'secondary', className: 'px-2' })} aria-label={`Llamar a ${row.clientName}`}>
-        <Phone className="size-4 shrink-0" aria-hidden="true" />
-        Llamar
-      </a>
+    <div className={`mt-4 grid gap-2 ${GRID_COLUMNS[buttons]}`}>
+      {env.callsEnabled && (
+        <a href={phoneHref(row.clientPhoneCountryCode, row.clientPhoneNumber)} className={buttonClasses({ variant: 'secondary', className: 'px-2' })} aria-label={`Llamar a ${row.clientName}`}>
+          <Phone className="size-4 shrink-0" aria-hidden="true" />
+          Llamar
+        </a>
+      )}
       <WhatsAppButton countryCode={row.clientPhoneCountryCode} phoneNumber={row.clientPhoneNumber} message={message} className="px-2" />
       {children}
     </div>

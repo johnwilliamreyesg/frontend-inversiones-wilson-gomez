@@ -37,6 +37,7 @@ En desarrollo, Vite reenvía las peticiones `/api` al backend (`vite.config.js`)
 
 | Variable | Uso |
 |---|---|
+| `VITE_ENABLE_CALLS` | `true` muestra los botones "Llamar" (abren el marcador del teléfono). Si no está o es otra cosa, quedan ocultos. Al cambiarla hay que volver a compilar (`npm run build`) o reiniciar `npm run dev`. |
 | `VITE_API_URL` | URL de la API vista desde el navegador. Desarrollo: `/api`. Producción: la URL pública del backend, p. ej. `https://api.midominio.com/api` (recuerde agregar el dominio del frontend en `CORS_ORIGINS` del backend). |
 | `DEV_API_PROXY_TARGET` | Solo desarrollo: a dónde reenvía Vite `/api` (por defecto `http://localhost:3000`). |
 

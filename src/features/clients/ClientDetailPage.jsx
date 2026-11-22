@@ -15,6 +15,7 @@ import { Button, buttonClasses } from '../../components/ui/Button.jsx';
 import { ConfirmDialog } from '../../components/ui/Modal.jsx';
 import { Alert, EmptyState, ErrorState, LoadingState } from '../../components/ui/Feedback.jsx';
 import { formatDateTime, formatPhone, phoneHref } from '../../utils/format.js';
+import { env } from '../../config/env.js';
 
 export function ClientDetailPage() {
   const { id } = useParams();
@@ -36,10 +37,12 @@ export function ClientDetailPage() {
         backTo="/clients"
         actions={
           <>
-            <a href={phoneHref(client.phoneCountryCode, client.phoneNumber)} className={buttonClasses({ variant: 'secondary' })}>
-              <Phone className="size-4" aria-hidden="true" />
-              Llamar
-            </a>
+            {env.callsEnabled && (
+              <a href={phoneHref(client.phoneCountryCode, client.phoneNumber)} className={buttonClasses({ variant: 'secondary' })}>
+                <Phone className="size-4" aria-hidden="true" />
+                Llamar
+              </a>
+            )}
             <Can permission="clients.update">
               <Button variant="secondary" icon={Pencil} to={`/clients/${client.id}/edit`}>
                 Editar
