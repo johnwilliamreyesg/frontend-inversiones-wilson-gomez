@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { Link } from 'react-router';
+import { ChevronDown, ChevronRight } from 'lucide-react';
 
 /**
  * White panel with an optional title and actions. `collapsible` turns the
@@ -55,12 +56,26 @@ export function DescriptionList({ items, columns = 2, className = '' }) {
 
 const STAT_TONES = { default: 'text-slate-900', success: 'text-emerald-700', danger: 'text-red-700', brand: 'text-brand-700' };
 
-export function StatCard({ label, value, hint, tone = 'default', className = '' }) {
-  return (
-    <div className={`rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 ${className}`}>
-      <p className="text-sm text-slate-500">{label}</p>
+/** A figure with its label. With `to`, the whole card is a link to the list behind the figure. */
+export function StatCard({ label, value, hint, tone = 'default', className = '', to }) {
+  const body = (
+    <>
+      <p className="flex items-start justify-between gap-2 text-sm text-slate-500">
+        {label}
+        {to && <ChevronRight className="size-4 shrink-0 text-slate-400 group-hover:text-brand-700" aria-hidden="true" />}
+      </p>
       <p className={`tabular mt-1 text-xl font-bold sm:text-2xl ${STAT_TONES[tone]}`}>{value}</p>
       {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
-    </div>
+    </>
+  );
+  const base = `rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 ${className}`;
+  if (!to) return <div className={base}>{body}</div>;
+  return (
+    <Link
+      to={to}
+      className={`group block transition hover:shadow-md hover:ring-brand-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 active:bg-slate-50 ${base}`}
+    >
+      {body}
+    </Link>
   );
 }

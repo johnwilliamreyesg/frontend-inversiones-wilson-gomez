@@ -210,6 +210,16 @@ function PaymentForm({ loan, clientName, onClose, onRegistered }) {
 }
 
 function PaymentTypeHelp({ loan, type, overdue }) {
+  // Open-ended loan, nothing due yet: a "Cuota" payment would all go to
+  // principal. Paying this month ahead is "Solo intereses".
+  if (type === 'installment' && isOpenEnded(loan) && overdue <= 0) {
+    return (
+      <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800 ring-1 ring-amber-200">
+        Este crédito no tiene intereses vencidos a esta fecha: con "Cuota", todo el valor se abonaría a capital. Para pagar por adelantado el
+        interés del mes, elija <strong>{PAYMENT_TYPE.interest_only}</strong>.
+      </p>
+    );
+  }
   const text = {
     installment: isOpenEnded(loan)
       ? 'Cubre el interés vencido; lo que sobre se abona a capital.'

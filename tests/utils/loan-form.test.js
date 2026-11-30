@@ -113,19 +113,30 @@ describe('payment suggestions', () => {
     ]);
   });
 
-  it('open-ended loans pay off with due interest + principal balance', () => {
-    const openEnded = {
-      frequency: 'monthly',
-      numberOfInstallments: null,
-      principalBalance: 1_000_000,
-      summary: { totalRemaining: 50_000 },
-      installments: [row(1, '2026-10-20', 50_000), row(2, '2026-11-20', 50_000)],
-    };
+  it('fixed-term loans can pay the next installment before it is due', () => {
+    const upToDate = { ...loan, installments: [row(1, '2026-10-15', 0, 'paid'), row(2, '2026-11-14', 260_000)] };
+    assert.deepEqual(paymentSuggestions(upToDate, '2026-10-31')[0], { label: 'Próxima cuota', amount: 260_000 });
+  });
+
+  // A "Cuota" payment on an open-ended loan never covers a month not yet due
+  // (the rest is principal), so no "next installment" suggestion there.
+  const openEnded = {
+    frequency: 'monthly',
+    numberOfInstallments: null,
+    principalBalance: 1_000_000,
+    summary: { totalRemaining: 50_000 },
+    installments: [row(1, '2026-10-20', 50_000), row(2, '2026-11-20', 50_000)],
+  };
+
+  it('open-ended loans: due interest and payoff (due interest + principal balance), no next month', () => {
     assert.deepEqual(paymentSuggestions(openEnded, '2026-10-31'), [
       { label: 'Lo vencido', amount: 50_000 },
-      { label: 'Vencido + próxima', amount: 100_000 },
       { label: 'Pagar todo', amount: 1_050_000 },
     ]);
+  });
+
+  it('open-ended loans with nothing due only offer the payoff', () => {
+    assert.deepEqual(paymentSuggestions(openEnded, '2026-10-15'), [{ label: 'Pagar todo', amount: 1_000_000 }]);
   });
 });
 

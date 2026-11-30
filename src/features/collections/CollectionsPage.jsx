@@ -200,6 +200,9 @@ function ContactButtons({ row, message, children }) {
 
 /** Installments due in the next days: remind the client before the date. */
 function UpcomingView({ days, onDaysChange }) {
+  const { can } = useAuth();
+  // "Cobrar" here is paying an installment before its due date.
+  const [paying, setPaying] = useState(null);
   const { data, error, isPending, refetch } = useUpcoming({ days: Number(days) });
   const rows = data?.data ?? [];
   const total = rows.reduce((sum, row) => sum + Math.round(row.amountDue * 100), 0) / 100;
@@ -228,16 +231,18 @@ function UpcomingView({ days, onDaysChange }) {
         <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {rows.map((row) => (
             <li key={row.installmentId}>
-              <UpcomingCard row={row} />
+              <UpcomingCard row={row} canPay={can('payments.create')} onPay={() => setPaying(row)} />
             </li>
           ))}
         </ul>
       )}
+
+      <PaymentDialog open={Boolean(paying)} onClose={() => setPaying(null)} loanId={paying?.loanId} clientName={paying?.clientName} />
     </>
   );
 }
 
-function UpcomingCard({ row }) {
+function UpcomingCard({ row, canPay, onPay }) {
   return (
     <article className={`h-full rounded-xl bg-white p-4 shadow-sm ring-1 ${row.rescheduled ? 'ring-amber-200' : 'ring-slate-200'}`}>
       <div className="flex items-start justify-between gap-3">
@@ -256,7 +261,13 @@ function UpcomingCard({ row }) {
         <p className="tabular text-2xl font-bold text-slate-900">{formatMoney(row.amountDue)}</p>
         {row.rescheduled && <p className="text-xs text-amber-700">Fecha reagendada · {row.daysUntilDue === 1 ? 'mañana' : `en ${row.daysUntilDue} días`}</p>}
       </div>
-      <ContactButtons row={row} message={upcomingReminder(row)} />
+      <ContactButtons row={row} message={upcomingReminder(row)}>
+        {canPay && (
+          <Button icon={HandCoins} onClick={onPay}>
+            Cobrar
+          </Button>
+        )}
+      </ContactButtons>
     </article>
   );
 }

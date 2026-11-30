@@ -29,7 +29,10 @@ export const paymentSuggestions = (loan, date) => {
   const due = amountDueBy(loan.installments, date);
   if (due > 0) suggestions.push({ label: 'Lo vencido', amount: due });
 
-  const next = nextOpenInstallment(loan.installments, date);
+  // Open-ended loans: a "Cuota" payment never covers a month not yet due
+  // (the rest goes to principal), so "next installment" would mislead.
+  // Paying the month ahead there is "Solo intereses".
+  const next = isOpenEnded(loan) ? null : nextOpenInstallment(loan.installments, date);
   if (next) {
     const amount = fromCents(toCents(due) + toCents(next.amountRemaining));
     suggestions.push({ label: due > 0 ? 'Vencido + próxima' : 'Próxima cuota', amount });
