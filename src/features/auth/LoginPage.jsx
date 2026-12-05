@@ -119,7 +119,7 @@ function BrandPanel() {
       <div className="relative mx-auto max-w-md text-center lg:mx-0 lg:text-left">
         {/* The left padding balances the space the letter spacing leaves after the last letter, so it stays centered. */}
         <p className="pl-[0.35em] text-3xl font-light uppercase tracking-[0.35em] text-white sm:text-4xl lg:pl-0 lg:text-5xl">Inversiones</p>
-        <img src={logoWhite} alt="Wilson Gómez" className="mx-auto mt-3 h-24 w-auto sm:h-28 lg:mx-0 lg:mt-5 lg:h-36" />
+        <img src={logoWhite} alt="Wilson Gómez A" className="mx-auto mt-3 h-24 w-auto sm:h-28 lg:mx-0 lg:mt-5 lg:h-36" />
         <h2 className="mt-12 hidden text-3xl font-semibold leading-tight tracking-tight text-neutral-200 lg:block">
           Créditos y cobranza,
           <br />

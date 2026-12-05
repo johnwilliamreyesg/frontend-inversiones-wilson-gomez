@@ -16,7 +16,7 @@ function Brand({ compact = false }) {
   return (
     <div className="flex flex-col items-start">
       <span className={`font-light uppercase leading-none text-white ${compact ? 'text-sm tracking-[0.3em]' : 'text-xl tracking-[0.3em]'}`}>Inversiones</span>
-      <img src={logoWhite} alt="Wilson Gómez" className={`w-auto ${compact ? 'mt-0.5 h-11' : 'mt-1 h-20'}`} />
+      <img src={logoWhite} alt="Wilson Gómez A" className={`w-auto ${compact ? 'mt-0.5 h-11' : 'mt-1 h-20'}`} />
     </div>
   );
 }
